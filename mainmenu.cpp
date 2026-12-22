@@ -12,9 +12,26 @@ struct customer {
 };
 
 void displaySchedule(); //module 1 function prototype
-void customerIdentification(customer &cust);
+void customerIdentification(customer& cust);
 void registerMember();
-bool loginMember(customer &cust);
+bool loginMember(customer& cust);
+
+/* ============================
+     SEATING MODULE - ALIYA
+============================ */
+const int SEAT_ROW = 10, SEAT_COL = 10, MAX_PAX = 20;
+
+struct SEAT {
+    char row;
+    int col;
+};
+
+void seatingModule();
+void seatsReadWriteFile(string action, int selectedMovie, int seatsAvailability[][SEAT_COL]);
+void displaySeating(int seatsAvailability[][SEAT_COL], SEAT selectedSeats[], int selectedCount);
+bool chooseSeating(int seatsAvailability[][SEAT_COL], SEAT selectedSeats[], int pax);
+int confirmSeating(int seatsAvailability[][SEAT_COL], SEAT selectedSeats[], int pax, int selectedMovie);
+// ================================
 
 int main()
 {
@@ -25,7 +42,7 @@ int main()
 		cout << "=====================================" << endl;
 		cout << "       CINEMA TICKETING SYSTEM       " << endl;
 		cout << "=====================================" << endl;
-		cout << "Current User: " << currentCustomer.name 
+		cout << "Current User: " << currentCustomer.name
 			<< (currentCustomer.isMember ? " (Member)" : " (Guest)") << endl;
 		cout << "-------------------------------------" << endl;
 		cout << "1. Display Movie Schedule" << endl;
@@ -40,10 +57,11 @@ int main()
 		switch (choice) {
 		case 1: displaySchedule();
 			break;
-		case 2: 
+		case 2:
 			customerIdentification(currentCustomer);
 			break;
-		case 3: //member2
+        case 3: seatingModule();
+            break;
 
 			break;
 		case 4: //member3
@@ -68,25 +86,25 @@ int main()
 
 //Module 1 function: Display schedule from text file
 void displaySchedule() {
-    ifstream inFile("movie_schedule.txt");
-    if (!inFile) {
-        cout << "Error opening movie_schedule.txt!" << endl;
-        return;
-    }
+	ifstream inFile("movie_schedule.txt");
+	if (!inFile) {
+		cout << "Error opening movie_schedule.txt!" << endl;
+		return;
+	}
 
-    string title, time;
-    double price;
+	string title, time;
+	double price;
 
-    cout << "-------------------------------------" << endl;
-    cout << setw(15) << "Movie" << setw(12) << "Time" << setw(10) << "Price" << endl;
-    cout << "-------------------------------------" << endl;
+	cout << "-------------------------------------" << endl;
+	cout << setw(15) << "Movie" << setw(12) << "Time" << setw(10) << "Price" << endl;
+	cout << "-------------------------------------" << endl;
 
-    while (inFile >> title >> time >> price) {
-        cout << setw(15) << title << setw(12) << time << setw(10) << price << endl;
-    }
-    cout << "-------------------------------------" << endl;
+	while (inFile >> title >> time >> price) {
+		cout << setw(15) << title << setw(12) << time << setw(10) << price << endl;
+	}
+	cout << "-------------------------------------" << endl;
 
-    inFile.close();
+	inFile.close();
 }
 
 //Module 1 function: Menu for login/register/guest
@@ -138,7 +156,7 @@ void registerMember() {
 	outFile.close();
 }
 
-bool loginMember(customer &cust) {
+bool loginMember(customer& cust) {
 	ifstream inFile("members.txt");
 	if (!inFile) return false;
 
@@ -378,5 +396,10 @@ int confirmSeating(int seatsAvailability[][SEAT_COL], SEAT selectedSeats[], int 
     seatsReadWriteFile("write", selectedMovie, seatsAvailability);
     displaySeating(seatsAvailability, selectedSeats, 0);
 
-		inFile.close();
+
+
+    cout << "\033[32mBooking confirmed!\033[0m\n" << endl;
+    system("pause");
+    system("cls");
+    return 1;
 }
