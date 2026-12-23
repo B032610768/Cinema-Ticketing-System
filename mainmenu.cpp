@@ -28,7 +28,7 @@ struct SEAT {
 
 void seatingModule();
 void seatsReadWriteFile(string action, int selectedMovie, int seatsAvailability[][SEAT_COL]);
-void displaySeating(int seatsAvailability[][SEAT_COL], SEAT selectedSeats[], int selectedCount);
+void displaySeating(int seatsAvailability[][SEAT_COL], SEAT selectedSeats[], int pax);
 bool chooseSeating(int seatsAvailability[][SEAT_COL], SEAT selectedSeats[], int pax);
 int confirmSeating(int seatsAvailability[][SEAT_COL], SEAT selectedSeats[], int pax, int selectedMovie);
 // ================================
@@ -237,7 +237,7 @@ void seatsReadWriteFile(string action, int selectedMovie, int seatsAvailability[
     }
 }
 
-void displaySeating(int seatsAvailability[][SEAT_COL], SEAT selectedSeats[], int selectedCount) {
+void displaySeating(int seatsAvailability[][SEAT_COL], SEAT selectedSeats[], int pax) {
     system("cls");
 
     // screen
@@ -256,7 +256,7 @@ void displaySeating(int seatsAvailability[][SEAT_COL], SEAT selectedSeats[], int
 
     // display seating grid
     for (int row = 0; row < SEAT_ROW; row++) {
-        char rowLabel = 'A' + row;
+        char rowLabel = static_cast<char>(row + 'A'); // convert row index (0-9) to letter (A-J) using ASCII
         cout << rowLabel;
 
         for (int col = 0; col < SEAT_COL; col++) {
@@ -265,7 +265,7 @@ void displaySeating(int seatsAvailability[][SEAT_COL], SEAT selectedSeats[], int
 
             // check if this seat is currently selected by the user
             bool isSelected = false;
-            for (int i = 0; i < selectedCount; i++) {
+            for (int i = 0; i < pax; i++) {
                 if (selectedSeats[i].row == rowLabel && selectedSeats[i].col == (col + 1)) {
                     isSelected = true;
                     break;
@@ -331,24 +331,24 @@ bool chooseSeating(int seatsAvailability[][SEAT_COL], SEAT selectedSeats[], int 
         int col = (input == "10") ? 10 : (input[0] - '0');
 
         // Convert 'A'-'J' to 0-9 and 1-10 to 0-9
-        int rowId = row - 'A';
-        int colId = col - 1;
+        int rowIndex = row - 'A';
+        int colIndex = col - 1;
 
         // Check if already booked in file
-        if (seatsAvailability[rowId][colId] == 1) {
+        if (seatsAvailability[rowIndex][colIndex] == 1) {
             cout << "\033[31mSeat " << row << col << " is already booked! Please choose a different seat.\033[0m\n";
             index--;
             continue;
         }
 
         // Check if already selected during this session
-        if (seatSelected[rowId][colId]) {
+        if (seatSelected[rowIndex][colIndex]) {
             cout << "\033[31mYou already selected seat " << row << col << "! Please choose a different seat.\033[0m\n";
             index--;
             continue;
         }
 
-        seatSelected[rowId][colId] = true;
+        seatSelected[rowIndex][colIndex] = true;
         selectedSeats[index].row = row;
         selectedSeats[index].col = col;
     }
@@ -395,8 +395,6 @@ int confirmSeating(int seatsAvailability[][SEAT_COL], SEAT selectedSeats[], int 
 
     seatsReadWriteFile("write", selectedMovie, seatsAvailability);
     displaySeating(seatsAvailability, selectedSeats, 0);
-
-
 
     cout << "\033[32mBooking confirmed!\033[0m\n" << endl;
     system("pause");
