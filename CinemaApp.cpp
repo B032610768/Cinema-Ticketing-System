@@ -1,4 +1,6 @@
 #include <iostream>
+#include <ctime>
+#include <limits>
 #include <fstream>
 #include <string>
 #include <iomanip>
