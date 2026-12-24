@@ -1,4 +1,4 @@
-La La Land			12:00PM	RM12.00
-Avengers: Doomsday		01:30PM RM16.00
-The Angry Birds Movie 3		03:00PM RM14.00
-Spider-Man: Brand New Day	05:00PM RM15.00
+La_La_Land 12:00PM 12.00
+Avengers_Doomsday 01:30PM 16.00
+Angry_Birds_3 03:00PM 14.00
+SpiderMan_Brand_New_Day 05:00PM 15.00
