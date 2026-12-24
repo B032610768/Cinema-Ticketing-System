@@ -571,20 +571,18 @@ int student(Booking& booking, double& discount_std)
     return student_discount;
 }
 
-double membership(int student_discount, double before_discount, double after_discount)
+// receives 'isMember' automatically from Module 1
+double membership(bool isMember, int student_discount, double before_discount, double after_discount)
 {
     double membership_point = 1234.5;
     double membership_price = after_discount;
-    char yes_no;
 
-    cout << endl << "Is the customer a registered member? Enter Y for Yes or N for No: ";
-    cin >> yes_no;
-
-    if (yes_no == 'Y' || yes_no == 'y')
+    // Directly checks the auto-fetched member status from Module 1
+    if (isMember)
     {
         if (student_discount == 1)
         {
-            cout << "Notice: Only one promotional discount may be applied per booking. Membership discount is not applicable." << endl;
+            cout << "\nNotice: Only one promotional discount may be applied per booking. Membership discount is not applicable." << endl;
         }
         else if (student_discount == 0)
         {
@@ -603,9 +601,9 @@ double membership(int student_discount, double before_discount, double after_dis
             cout << " Amount after membership discount: RM " << membership_price << endl << endl;
         }
     }
-    else if (yes_no == 'N' || yes_no == 'n')
+    else
     {
-        cout << "No membership discount was applied." << endl << endl;
+        cout << "\nNo membership discount applied (Customer is Guest)." << endl << endl;
     }
     return membership_price;
 }
