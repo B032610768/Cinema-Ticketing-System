@@ -590,7 +590,6 @@ double ticket_type(Booking& booking, bool isMember, int timeInput)
         {
             int pax = 0;
             cout << "Please enter the number of Kid tickets: ";
-            cout << "Enter Your Choice :";
             cin >> pax;
             chosen_ticket = 1;
             booking.kid += pax;
@@ -602,7 +601,6 @@ double ticket_type(Booking& booking, bool isMember, int timeInput)
         {
             int pax = 0;
             cout << "Please enter the number of Adult tickets: ";
-            cout << "Enter Your Choice :";
             cin >> pax;
             chosen_ticket = 1;
             booking.adult += pax;
@@ -614,7 +612,6 @@ double ticket_type(Booking& booking, bool isMember, int timeInput)
         {
             int pax = 0;
             cout << "Please enter the number of Senior tickets: ";
-            cout << "Enter Your Choice :";
             cin >> pax;
             chosen_ticket = 1;
             booking.senior += pax;
@@ -733,7 +730,7 @@ double membership(bool isMember, int student_discount, double before_discount, d
     }
     else if (isMember && !found)
     {
-        cout << "\nMember name not found in members.txt. No membership discount applied." << endl << endl;
+        cout << "\nNo membership discount applied." << endl << endl;
     }
     else
     {
