@@ -25,6 +25,7 @@ bool loginMember(customer& cust);
 /* ============================
      PAYMENT MODULE - MIRA
 ============================ */
+
 struct PricingInfo {
     double subtotal = 0.0;
     double final_total = 0.0;
@@ -44,10 +45,9 @@ struct Booking {
 
 void customerdetail(Booking& booking, const customer& cust);
 void star();
-string customer_name();
 double ticket_type(Booking& booking, bool isMember);
 int student(Booking& booking, double& discount_std);
-double membership(bool isMember, int student_discount, double before_discount, double after_discount);
+double membership(bool isMember, int student_discount, double before_discount, double after_discount, string customerName);
 double peak_hour_surcharge(int currenthour, double total);
 
 /* ============================
@@ -96,8 +96,22 @@ int main()
             customerIdentification(currentCustomer);
             break;
         case 3: seatingModule(booking);
+
             break;
-        case 4: customerdetail(booking, currentCustomer);
+        case 4:
+            if (booking.selectedMovie == 0 || booking.pax == 0)
+            {
+                cout << "Please choose your movie and seats first before proceeding to payment !\n\n";
+                break;
+            }
+            if (booking.selectedMovie != 0 && booking.pax > 0)
+            {
+                customerdetail(booking, currentCustomer);
+            }
+            else
+            {
+                cout << "Booking incomplete. Returning to main menu.\n";
+            }
             break;
         case 5://member4
 
@@ -162,6 +176,7 @@ void customerIdentification(customer& cust) {
             cust.name = "Guest";
             cust.phone = "-";
             cust.isMember = false;
+            ;
         }
     }
     else if (option == 2) {
@@ -485,18 +500,16 @@ void customerdetail(Booking& booking, const customer& cust)
     cout << "\t\t\tCustomer Booking Details" << endl;
     star();
     cin.ignore(numeric_limits<streamsize>::max(), '\n');
-    cout << "\nPlease enter the customer's full name: ";
-    booking.name = customer_name();
-    cout << "Registered customer name: " << booking.name << endl << endl;
+    booking.name = cust.name;
+    cout << "Registered Customer Name: " << cust.name << endl << endl;
+    double prev_subtotal = booking.pricing.subtotal;
+    double prev_total = booking.pricing.final_total;
     booking.pricing.subtotal = ticket_type(booking, cust.isMember);
+    if (booking.pricing.final_total == prev_total && booking.pricing.subtotal == prev_subtotal)
+    {
+        return;
+    }
     cout << "Total amount: RM " << booking.pricing.final_total << endl;
-}
-
-string customer_name()
-{
-    string name;
-    getline(cin, name);
-    return name;
 }
 
 double ticket_type(Booking& booking, bool isMember)
@@ -505,16 +518,23 @@ double ticket_type(Booking& booking, bool isMember)
     double price1 = 0.0;
     double price2 = 0.0;
     double price3 = 0.0;
+    int chosen_ticket = 0;
 
     while (true)
     {
+        star();
         cout << "Please select a ticket category from the options below:" << endl;
-        cout << "1. Kid" << endl << "2. Adult" << endl << "3. Senior" << endl << "4. Finish selection and proceed to discounts" << endl;
-        if (!(cin >> ticket))
+        star();
+        cout << "1. Kid     - RM 9.00" << endl;
+        cout << "2. Adult   - RM 12.00" << endl;
+        cout << "3. Senior  - RM 10.00" << endl;
+        cout << "4. Finish selection and proceed to discounts" << endl;
+        cout << "5. Exit Program" << endl;
+        cout << "Enter Your Choice (1-5) :";
+        cin >> ticket;
+        if (ticket < 1 || ticket > 5)
         {
-            cin.clear();
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
-            cout << "Invalid input. Please enter a number from 1 to 4." << endl;
+            cout << "Invalid input. Please enter a number from 1 to 5." << endl;
             continue;
         }
 
@@ -522,17 +542,21 @@ double ticket_type(Booking& booking, bool isMember)
         {
         case 4:
         {
+            if (chosen_ticket == 0)
+            {
+                cout << "Choose Ticket First To Proceed To Discount" << endl;
+                break;
+            }
             double before_discount = booking.pricing.subtotal;
             double discount_std = booking.pricing.subtotal;
             cout << "Ticket subtotal (before discounts): RM " << booking.pricing.subtotal << endl;
             booking.pricing.student_discount = student(booking, discount_std);
-            double after_membership = membership(isMember, booking.pricing.student_discount, before_discount, discount_std);
+            double after_membership = membership(isMember, booking.pricing.student_discount, before_discount, discount_std, booking.name);
 
             time_t now = time(0);
             tm localtime;
             localtime_s(&localtime, &now);
             int currenthour = localtime.tm_hour;
-            currenthour = 18;
 
             booking.pricing.final_total = peak_hour_surcharge(currenthour, after_membership);
             return booking.pricing.subtotal;
@@ -541,7 +565,9 @@ double ticket_type(Booking& booking, bool isMember)
         {
             int pax = 0;
             cout << "Please enter the number of Kid tickets: ";
+            cout << "Enter Your Choice :";
             cin >> pax;
+            chosen_ticket = 1;
             booking.kid += pax;
             price1 = 9.0 * pax;
             booking.pricing.subtotal += price1;
@@ -551,7 +577,9 @@ double ticket_type(Booking& booking, bool isMember)
         {
             int pax = 0;
             cout << "Please enter the number of Adult tickets: ";
+            cout << "Enter Your Choice :";
             cin >> pax;
+            chosen_ticket = 1;
             booking.adult += pax;
             price2 = 12.0 * pax;
             booking.pricing.subtotal += price2;
@@ -561,14 +589,20 @@ double ticket_type(Booking& booking, bool isMember)
         {
             int pax = 0;
             cout << "Please enter the number of Senior tickets: ";
+            cout << "Enter Your Choice :";
             cin >> pax;
+            chosen_ticket = 1;
             booking.senior += pax;
             price3 = 10.0 * pax;
             booking.pricing.subtotal += price3;
             break;
         }
+        case 5:
+        {
+            return booking.pricing.subtotal;
+        }
         default:
-            cout << "Invalid selection. Please enter a number from 1 to 4." << endl;
+            cout << "Invalid selection. Please enter a number from 1 to 5." << endl;
             break;
         }
     }
@@ -579,26 +613,47 @@ int student(Booking& booking, double& discount_std)
     int std_pax = 0;
     double before_discount = booking.pricing.subtotal;
     int student_discount = 0;
+    char isStudent = 'n';
     time_t now = time(0);
 
     tm localtime;
     localtime_s(&localtime, &now);
     int currenthour = localtime.tm_hour;
-    currenthour = 14;
-
-    cout << "Student Discount Verification (valid 10:00 AM - 6:00 PM): " << endl << "Enter the number of student customer" << endl;
-    cout << "Enter 0 to skip the student discount." << endl;
-
-    cin >> std_pax;
-    booking.student_pax = std_pax;
-    if (std_pax > 0 && (currenthour >= 10 && currenthour < 18))
+    // currenthour = 14;
+    //^^^^^ example if the hour is eligible to student discount
+    if (currenthour >= 10 && currenthour < 18)
     {
-        discount_std = booking.pricing.subtotal - (0.30 * booking.pricing.subtotal);
-        booking.pricing.subtotal = discount_std;
-        student_discount = 1;
+        cout << "Student Discount Verification (valid 10:00 AM - 6:00 PM): " << endl;
+        cout << "Are you a student or not? (y/n): ";
+        cin >> isStudent;
+
+        if (isStudent == 'y' || isStudent == 'Y')
+        {
+            cout << "How many students are there?: ";
+            cin >> std_pax;
+            booking.student_pax = std_pax;
+
+            if (std_pax > 0)
+            {
+                discount_std = booking.pricing.subtotal - (0.30 * booking.pricing.subtotal);
+                booking.pricing.subtotal = discount_std;
+                student_discount = 1;
+            }
+            else
+            {
+                discount_std = booking.pricing.subtotal;
+            }
+        }
+        else
+        {
+            booking.student_pax = 0;
+            discount_std = booking.pricing.subtotal;
+        }
     }
     else
     {
+        cout << "Not Eligible To Student Discount Before 10 : 00 AM Or After 6 : 00 PM " << endl;
+        booking.student_pax = 0;
         discount_std = booking.pricing.subtotal;
     }
 
@@ -609,13 +664,32 @@ int student(Booking& booking, double& discount_std)
 }
 
 // receives 'isMember' automatically from Module 1
-double membership(bool isMember, int student_discount, double before_discount, double after_discount)
+double membership(bool isMember, int student_discount, double before_discount, double after_discount, string customerName)
 {
-    double membership_point = 1234.5;
+    double membership_point = 0.0;
     double membership_price = after_discount;
+    bool found = false;
 
-    // Directly checks the auto-fetched member status from Module 1
-    if (isMember)
+    ifstream inFile;
+    inFile.open("members.txt");
+    if (inFile)
+    {
+        string name;
+        string phone;
+        double points;
+
+        while (inFile >> name >> phone >> points)
+        {
+            if (name == customerName)
+            {
+                membership_point = points;
+                found = true;
+            }
+        }
+        inFile.close();
+    }
+
+    if (isMember && found)
     {
         if (student_discount == 1)
         {
@@ -637,6 +711,10 @@ double membership(bool isMember, int student_discount, double before_discount, d
             }
             cout << " Amount after membership discount: RM " << membership_price << endl << endl;
         }
+    }
+    else if (isMember && !found)
+    {
+        cout << "\nMember name not found in members.txt. No membership discount applied." << endl << endl;
     }
     else
     {
