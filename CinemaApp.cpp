@@ -57,12 +57,12 @@ struct Booking {
     PricingInfo pricing;
 };
 
-void customerdetail(Booking& booking);
+void customerdetail(Booking& booking, const customer& cust);
 void star();
 string customer_name();
-double ticket_type(Booking& booking);
+double ticket_type(Booking& booking, bool isMember);
 int student(Booking& booking, double& discount_std);
-double membership(int student_discount, double before_discount, double after_discount);
+double membership(bool isMember, int student_discount, double before_discount, double after_discount);
 double peak_hour_surcharge(int currenthour, double total);
 
 int main()
@@ -95,7 +95,7 @@ int main()
             break;
         case 3: seatingModule();
             break;
-        case 4: customerdetail(booking);
+        case 4: customerdetail(booking, currentCustomer);
             break;
         case 5://member4
 
@@ -104,11 +104,11 @@ int main()
             cout << "Thank you! Goodbye!" << endl;
             break;
         default:
-            cout << "Invalid choice! Please enter 1-5" << endl;
+            cout << "Invalid choice! Please enter 1-6" << endl;
         }
 
 
-    } while (choice != 5);
+    } while (choice != 6);
 
     return 0;
 
@@ -125,14 +125,16 @@ void displaySchedule() {
     string title, time;
     double price;
 
-    cout << "-------------------------------------" << endl;
+    cout << "-----------------------------------------------" << endl;
     cout << setw(15) << "Movie" << setw(12) << "Time" << setw(10) << "Price" << endl;
-    cout << "-------------------------------------" << endl;
+    cout << "-----------------------------------------------" << endl;
 
     while (inFile >> title >> time >> price) {
-        cout << setw(15) << title << setw(12) << time << setw(10) << price << endl;
+        cout << setw(23) << title
+            << setw(12) << time
+            << setw(12) << fixed << setprecision(2) << price << endl;
     }
-    cout << "-------------------------------------" << endl;
+    cout << "-----------------------------------------------" << endl;
 
     inFile.close();
 }
@@ -281,9 +283,9 @@ bool selectMovieAndTicket(int& selectedMovie, int& pax) {
     int input;
     system("cls");
     displaySchedule();
-    cout << setw(50) << setfill('-') << "" << endl;
+    cout << setw(47) << setfill('-') << "" << endl;
     cout << "\033[3mEnter 0 to return to main menu.\033[0m" << endl;
-    cout << setw(50) << setfill('-') << "" << setfill(' ') << endl;
+    cout << setw(47) << setfill('-') << "" << setfill(' ') << endl;
     cout << "Enter movie title (1-4): ";
     cin >> input;
     while (input != 0 && (input < 1 || input > 4)) {
@@ -471,15 +473,16 @@ void star()
 {
     cout << "**************************************************************************" << endl;
 }
-void customerdetail(Booking& booking)
+void customerdetail(Booking& booking, const customer& cust)
 {
     star();
     cout << "\t\t\tCustomer Booking Details" << endl;
     star();
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
     cout << "\nPlease enter the customer's full name: ";
     booking.name = customer_name();
     cout << "Registered customer name: " << booking.name << endl << endl;
-    booking.pricing.subtotal = ticket_type(booking);
+    booking.pricing.subtotal = ticket_type(booking, cust.isMember);
     cout << "Total amount: RM " << booking.pricing.final_total << endl;
 }
 
@@ -490,7 +493,7 @@ string customer_name()
     return name;
 }
 
-double ticket_type(Booking& booking)
+double ticket_type(Booking& booking, bool isMember)
 {
     int ticket = 0;
     double price1 = 0.0;
@@ -517,7 +520,7 @@ double ticket_type(Booking& booking)
             double discount_std = booking.pricing.subtotal;
             cout << "Ticket subtotal (before discounts): RM " << booking.pricing.subtotal << endl;
             booking.pricing.student_discount = student(booking, discount_std);
-            double after_membership = membership(booking.pricing.student_discount, before_discount, discount_std);
+            double after_membership = membership(isMember, booking.pricing.student_discount, before_discount, discount_std);
 
             time_t now = time(0);
             tm localtime;
@@ -599,20 +602,18 @@ int student(Booking& booking, double& discount_std)
     return student_discount;
 }
 
-double membership(int student_discount, double before_discount, double after_discount)
+// receives 'isMember' automatically from Module 1
+double membership(bool isMember, int student_discount, double before_discount, double after_discount)
 {
     double membership_point = 1234.5;
     double membership_price = after_discount;
-    char yes_no;
 
-    cout << endl << "Is the customer a registered member? Enter Y for Yes or N for No: ";
-    cin >> yes_no;
-
-    if (yes_no == 'Y' || yes_no == 'y')
+    // Directly checks the auto-fetched member status from Module 1
+    if (isMember)
     {
         if (student_discount == 1)
         {
-            cout << "Notice: Only one promotional discount may be applied per booking. Membership discount is not applicable." << endl;
+            cout << "\nNotice: Only one promotional discount may be applied per booking. Membership discount is not applicable." << endl;
         }
         else if (student_discount == 0)
         {
@@ -631,9 +632,9 @@ double membership(int student_discount, double before_discount, double after_dis
             cout << " Amount after membership discount: RM " << membership_price << endl << endl;
         }
     }
-    else if (yes_no == 'N' || yes_no == 'n')
+    else
     {
-        cout << "No membership discount was applied." << endl << endl;
+        cout << "\nNo membership discount applied (Customer is Guest)." << endl << endl;
     }
     return membership_price;
 }
