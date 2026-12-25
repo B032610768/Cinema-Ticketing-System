@@ -25,7 +25,7 @@ bool loginMember(customer& cust);
 /* ============================
      SEATING MODULE - ALIYA
 ============================ */
-const int SEAT_ROW = 10, SEAT_COL = 10, MAX_PAX = 20;
+const int SEAT_ROW = 10, SEAT_COL = 10;
 
 struct SEAT {
     char row;
@@ -33,10 +33,11 @@ struct SEAT {
 };
 
 void seatingModule();
+bool selectMovieAndTicket(int& selectedMovie, int& pax);
 void seatsReadWriteFile(string action, int selectedMovie, int seatsAvailability[][SEAT_COL]);
-void displaySeating(int seatsAvailability[][SEAT_COL], SEAT selectedSeats[], int pax);
-bool chooseSeating(int seatsAvailability[][SEAT_COL], SEAT selectedSeats[], int pax);
-int confirmSeating(int seatsAvailability[][SEAT_COL], SEAT selectedSeats[], int pax, int selectedMovie);
+void displaySeating(int seatsAvailability[][SEAT_COL]);
+bool chooseSeating(int seatsAvailability[][SEAT_COL], SEAT* selectedSeats, int pax);
+int confirmSeating(int seatsAvailability[][SEAT_COL], SEAT* selectedSeats, int pax, int selectedMovie);
 
 /* ============================
      PAYMENT MODULE - MIRA
@@ -211,19 +212,28 @@ bool loginMember(customer& cust) {
 ============================ */
 
 void seatingModule() {
-    int seatsAvailability[SEAT_ROW][SEAT_COL] = { 0 }; // 0 = available, 1 = booked
-    SEAT selectedSeats[MAX_PAX];
-    int selectedMovie = 1; // test only, replace with actual movie selection later
-    int pax = 2; // test only, replace with actual pax later
-
-    seatsReadWriteFile("read", selectedMovie, seatsAvailability);
+    int seatsAvailability[SEAT_ROW][SEAT_COL] = { 0 };
+    int selectedMovie, pax;
+    bool completed;
 
     int status = 0; // 0 = back to menu, 1 = confirmed, 2 = retry selection
     do {
-        displaySeating(seatsAvailability, selectedSeats, 0);
-
-        bool completed = chooseSeating(seatsAvailability, selectedSeats, pax);
+        completed = selectMovieAndTicket(selectedMovie, pax);
         if (!completed) {
+            system("cls");
+            cout << "Returning to main menu..." << endl;
+            return;
+        }
+
+        SEAT* selectedSeats = new SEAT[pax];
+
+        seatsReadWriteFile("read", selectedMovie, seatsAvailability);
+
+        displaySeating(seatsAvailability);
+
+        completed = chooseSeating(seatsAvailability, selectedSeats, pax);
+        if (!completed) {
+            delete[] selectedSeats;
             system("cls");
             cout << "Returning to main menu..." << endl;
             return;
@@ -231,6 +241,7 @@ void seatingModule() {
 
         status = confirmSeating(seatsAvailability, selectedSeats, pax, selectedMovie);
 
+        delete[] selectedSeats;
     } while (status == 2);
 }
 
@@ -266,7 +277,37 @@ void seatsReadWriteFile(string action, int selectedMovie, int seatsAvailability[
     }
 }
 
-void displaySeating(int seatsAvailability[][SEAT_COL], SEAT selectedSeats[], int pax) {
+bool selectMovieAndTicket(int& selectedMovie, int& pax) {
+    int input;
+    system("cls");
+    displaySchedule();
+    cout << setw(50) << setfill('-') << "" << endl;
+    cout << "\033[3mEnter 0 to return to main menu.\033[0m" << endl;
+    cout << setw(50) << setfill('-') << "" << setfill(' ') << endl;
+    cout << "Enter movie title (1-4): ";
+    cin >> input;
+    while (input != 0 && (input < 1 || input > 4)) {
+        cout << "\033[31mInvalid input!\033[0m Please enter again (1-4 only): ";
+        cin >> input;
+    }
+    if (input == 0)
+        return false;
+    selectedMovie = input;
+
+    cout << "Enter number of tickets: ";
+    cin >> input;
+    while (input != 0 && input < 1) {
+        cout << "\033[31mInvalid input!\033[0m Please enter again (at least 1 ticket): ";
+        cin >> input;
+    }
+    if (input == 0)
+        return false;
+    pax = input;
+
+    return true;
+}
+
+void displaySeating(int seatsAvailability[][SEAT_COL]) {
     system("cls");
 
     // screen
@@ -292,16 +333,7 @@ void displaySeating(int seatsAvailability[][SEAT_COL], SEAT selectedSeats[], int
             if (col == 2 || col == 8)
                 cout << setw(4) << "";
 
-            // check if this seat is currently selected by the user
-            bool isSelected = false;
-            for (int i = 0; i < pax; i++) {
-                if (selectedSeats[i].row == rowLabel && selectedSeats[i].col == (col + 1)) {
-                    isSelected = true;
-                    break;
-                }
-            }
-
-            if (isSelected)
+            if (seatsAvailability[row][col] == 2)
                 cout << "\033[33m" << setw(6) << "[S]" << "\033[0m"; // Yellow: Selected
             else if (seatsAvailability[row][col] == 0)
                 cout << "\033[32m" << setw(6) << "[ ]" << "\033[0m"; // Green: Available
@@ -319,9 +351,8 @@ void displaySeating(int seatsAvailability[][SEAT_COL], SEAT selectedSeats[], int
     cout << setw(75) << setfill('-') << "" << setfill(' ') << endl;
 }
 
-bool chooseSeating(int seatsAvailability[][SEAT_COL], SEAT selectedSeats[], int pax) {
+bool chooseSeating(int seatsAvailability[][SEAT_COL], SEAT* selectedSeats, int pax) {
     string input;
-    bool seatSelected[SEAT_ROW][SEAT_COL] = { false };
 
     for (int index = 0; index < pax; index++) {
         // Enter Row
@@ -362,22 +393,23 @@ bool chooseSeating(int seatsAvailability[][SEAT_COL], SEAT selectedSeats[], int 
         // Convert 'A'-'J' to 0-9 and 1-10 to 0-9
         int rowIndex = row - 'A';
         int colIndex = col - 1;
+        int* seat = &seatsAvailability[rowIndex][colIndex];
 
         // Check if already booked in file
-        if (seatsAvailability[rowIndex][colIndex] == 1) {
+        if (*seat == 1) {
             cout << "\033[31mSeat " << row << col << " is already booked! Please choose a different seat.\033[0m\n";
             index--;
             continue;
         }
 
         // Check if already selected during this session
-        if (seatSelected[rowIndex][colIndex]) {
+        if (*seat == 2) {
             cout << "\033[31mYou already selected seat " << row << col << "! Please choose a different seat.\033[0m\n";
             index--;
             continue;
         }
 
-        seatSelected[rowIndex][colIndex] = true;
+        *seat = 2;
         selectedSeats[index].row = row;
         selectedSeats[index].col = col;
     }
@@ -385,10 +417,10 @@ bool chooseSeating(int seatsAvailability[][SEAT_COL], SEAT selectedSeats[], int 
     return true;
 }
 
-int confirmSeating(int seatsAvailability[][SEAT_COL], SEAT selectedSeats[], int pax, int selectedMovie) {
+int confirmSeating(int seatsAvailability[][SEAT_COL], SEAT* selectedSeats, int pax, int selectedMovie) {
     string confirm;
 
-    displaySeating(seatsAvailability, selectedSeats, pax);
+    displaySeating(seatsAvailability);
 
     cout << "\nYou have selected the following seats:\n";
     for (int i = 0; i < pax; i++) {
@@ -423,14 +455,13 @@ int confirmSeating(int seatsAvailability[][SEAT_COL], SEAT selectedSeats[], int 
     }
 
     seatsReadWriteFile("write", selectedMovie, seatsAvailability);
-    displaySeating(seatsAvailability, selectedSeats, 0);
+    displaySeating(seatsAvailability);
 
     cout << "\033[32mBooking confirmed!\033[0m\n" << endl;
     system("pause");
     system("cls");
     return 1;
 }
-
 
 /* ============================
      PAYMENT MODULE - MIRA
