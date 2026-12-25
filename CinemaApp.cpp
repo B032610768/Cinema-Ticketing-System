@@ -23,23 +23,6 @@ void registerMember();
 bool loginMember(customer& cust);
 
 /* ============================
-     SEATING MODULE - ALIYA
-============================ */
-const int SEAT_ROW = 10, SEAT_COL = 10;
-
-struct SEAT {
-    char row;
-    int col;
-};
-
-void seatingModule();
-bool selectMovieAndTicket(int& selectedMovie, int& pax);
-void seatsReadWriteFile(string action, int selectedMovie, int seatsAvailability[][SEAT_COL]);
-void displaySeating(int seatsAvailability[][SEAT_COL]);
-bool chooseSeating(int seatsAvailability[][SEAT_COL], SEAT* selectedSeats, int pax);
-int confirmSeating(int seatsAvailability[][SEAT_COL], SEAT* selectedSeats, int pax, int selectedMovie);
-
-/* ============================
      PAYMENT MODULE - MIRA
 ============================ */
 struct PricingInfo {
@@ -50,6 +33,8 @@ struct PricingInfo {
 
 struct Booking {
     string name;
+    int selectedMovie = 0;
+    int pax = 0;
     int kid = 0;
     int adult = 0;
     int senior = 0;
@@ -64,6 +49,23 @@ double ticket_type(Booking& booking, bool isMember);
 int student(Booking& booking, double& discount_std);
 double membership(bool isMember, int student_discount, double before_discount, double after_discount);
 double peak_hour_surcharge(int currenthour, double total);
+
+/* ============================
+     SEATING MODULE - ALIYA
+============================ */
+const int SEAT_ROW = 10, SEAT_COL = 10;
+
+struct SEAT {
+    char row;
+    int col;
+};
+
+void seatingModule(Booking& booking);
+bool selectMovieAndTicket(int& selectedMovie, int& pax);
+void seatsReadWriteFile(string action, int selectedMovie, int seatsAvailability[][SEAT_COL]);
+void displaySeating(int seatsAvailability[][SEAT_COL]);
+bool chooseSeating(int seatsAvailability[][SEAT_COL], SEAT* selectedSeats, int pax);
+int confirmSeating(int seatsAvailability[][SEAT_COL], SEAT* selectedSeats, int pax, int selectedMovie);
 
 int main()
 {
@@ -93,7 +95,7 @@ int main()
         case 2:
             customerIdentification(currentCustomer);
             break;
-        case 3: seatingModule();
+        case 3: seatingModule(booking);
             break;
         case 4: customerdetail(booking, currentCustomer);
             break;
@@ -213,7 +215,7 @@ bool loginMember(customer& cust) {
      SEATING MODULE - ALIYA
 ============================ */
 
-void seatingModule() {
+void seatingModule(Booking& booking) {
     int seatsAvailability[SEAT_ROW][SEAT_COL] = { 0 };
     int selectedMovie, pax;
     bool completed;
@@ -242,6 +244,10 @@ void seatingModule() {
         }
 
         status = confirmSeating(seatsAvailability, selectedSeats, pax, selectedMovie);
+        if (status == 1) { // confirmed
+            booking.selectedMovie = selectedMovie;
+            booking.pax = pax;
+        }
 
         delete[] selectedSeats;
     } while (status == 2);
