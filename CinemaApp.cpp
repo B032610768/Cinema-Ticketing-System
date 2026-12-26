@@ -71,7 +71,7 @@ int confirmSeating(int seatsAvailability[][SEAT_COL], SEAT* selectedSeats, int p
 ====================================== */
 
 void saveMovieSchedule();
-void generateReceipt(Booking& booking, const customer& cust);
+void generateReceipt(const Booking& booking, const customer& cust);
 void saveTransaction(const Booking& booking, const customer& cust);
 void salesSummary();
 
@@ -796,7 +796,7 @@ double peak_hour_surcharge(int currenthour, double total)
 ============================ */
 
 // Function 1: Generate customer receipt
-void generateReceipt(Booking& booking, const customer& cust)
+void generateReceipt(const Booking& booking, const customer& cust)
 {
     cout << fixed << setprecision(2);
 
