@@ -66,11 +66,21 @@ void displaySeating(int seatsAvailability[][SEAT_COL]);
 bool chooseSeating(int seatsAvailability[][SEAT_COL], SEAT* selectedSeats, int pax);
 int confirmSeating(int seatsAvailability[][SEAT_COL], SEAT* selectedSeats, int pax, int selectedMovie);
 
+/* ===================================
+     RECEIPT & SALES MODULE -   DANIA
+====================================== */
+
+void saveMovieSchedule();
+void generateReceipt(const Booking& booking, const customer& cust);
+void saveTransaction(const Booking& booking, const customer& cust);
+void salesSummary();
+
 int main()
 {
     int choice = 0;
     customer currentCustomer; //store current customer info
     Booking booking;
+    saveMovieSchedule();
 
     do {
         cout << "=====================================" << endl;
@@ -112,8 +122,18 @@ int main()
                 cout << "Booking incomplete. Returning to main menu.\n";
             }
             break;
-        case 5://member4
-
+        case 5: // Module 4
+            if (booking.selectedMovie == 0 || booking.pax == 0 ||
+                booking.pricing.final_total <= 0)
+            {
+                cout << "Please complete your booking and payment first!\n";
+            }
+            else
+            {
+                generateReceipt(booking, currentCustomer);
+                saveTransaction(booking, currentCustomer);
+                salesSummary();
+            }
             break;
         case 6:
             cout << "Thank you! Goodbye!" << endl;
@@ -152,6 +172,26 @@ void displaySchedule() {
     cout << "-----------------------------------------------" << endl;
 
     inFile.close();
+}
+
+void saveMovieSchedule()
+{
+    ofstream outFile("movie_schedule.txt");
+
+    if (!outFile)
+    {
+        cout << "Error creating movie_schedule.txt!" << endl;
+        return;
+    }
+
+    outFile << "La_La_Land 12:00PM 12.00" << endl;
+    outFile << "Avengers_Doomsday 01:30PM 16.00" << endl;
+    outFile << "Angry_Birds_3 03:00PM 14.00" << endl;
+    outFile << "SpiderMan_Brand_New_Day 05:00PM 15.00" << endl;
+
+    outFile.close();
+
+    cout << "Movie schedule saved successfully!" << endl;
 }
 
 //Module 1 function: Menu for login/register/guest
@@ -748,4 +788,120 @@ double peak_hour_surcharge(int currenthour, double total)
         return total + surcharge;
     }
     return total;
+}
+
+/* ============================
+     MODULE 4 - RECEIPT & SALES
+============================ */
+
+// Function 1: Generate customer receipt
+void generateReceipt(const Booking& booking, const customer& cust)
+{
+    cout << fixed << setprecision(2);
+
+    cout << "\n========================================\n";
+    cout << "           CINEMA RECEIPT\n";
+    cout << "========================================\n";
+
+    cout << "Customer Name : " << cust.name << endl;
+    cout << "Phone Number  : " << cust.phone << endl;
+    cout << "Member Status : "
+        << (cust.isMember ? "Member" : "Guest") << endl;
+
+    cout << "----------------------------------------\n";
+
+    cout << "Movie Number  : " << booking.selectedMovie << endl;
+    cout << "Total Tickets : " << booking.pax << endl;
+
+    cout << "Kid Tickets   : " << booking.kid << endl;
+    cout << "Adult Tickets : " << booking.adult << endl;
+    cout << "Senior Tickets: " << booking.senior << endl;
+    cout << "Student Count : " << booking.student_pax << endl;
+
+    cout << "----------------------------------------\n";
+
+    cout << "Subtotal      : RM "
+        << booking.pricing.subtotal << endl;
+
+    cout << "Final Total   : RM "
+        << booking.pricing.final_total << endl;
+
+    cout << "========================================\n";
+    cout << "       THANK YOU FOR BOOKING!\n";
+    cout << "========================================\n";
+}
+
+
+// Function 2: Save completed transaction
+void saveTransaction(const Booking& booking, const customer& cust)
+{
+    ofstream outFile("sales.txt", ios::app);
+
+    if (!outFile)
+    {
+        cout << "Error opening sales.txt!\n";
+        return;
+    }
+
+    outFile << fixed << setprecision(2);
+
+    outFile << cust.name << " "
+        << cust.phone << " "
+        << booking.selectedMovie << " "
+        << booking.pax << " "
+        << booking.kid << " "
+        << booking.adult << " "
+        << booking.senior << " "
+        << booking.student_pax << " "
+        << booking.pricing.subtotal << " "
+        << booking.pricing.final_total << endl;
+
+    outFile.close();
+
+    cout << "\nTransaction saved successfully!\n";
+}
+
+
+// Function 3: Generate total sales summary
+void salesSummary()
+{
+    ifstream inFile("sales.txt");
+
+    if (!inFile)
+    {
+        cout << "Error opening sales.txt!\n";
+        return;
+    }
+
+    string name, phone;
+    int movie, pax, kid, adult, senior, student;
+    double subtotal, total;
+
+    int totalBookings = 0;
+    int totalTickets = 0;
+    double totalSales = 0.0;
+
+    while (inFile >> name >> phone
+        >> movie >> pax
+        >> kid >> adult >> senior >> student
+        >> subtotal >> total)
+    {
+        totalBookings++;
+        totalTickets += pax;
+        totalSales += total;
+    }
+
+    inFile.close();
+
+    cout << fixed << setprecision(2);
+
+    cout << "\n========================================\n";
+    cout << "          TOTAL SALES SUMMARY\n";
+    cout << "========================================\n";
+
+    cout << "Total Bookings : " << totalBookings << endl;
+    cout << "Total Tickets  : " << totalTickets << endl;
+    cout << "Total Sales    : RM " << totalSales << endl;
+
+    cout << "========================================\n";
 }
