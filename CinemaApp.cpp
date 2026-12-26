@@ -284,7 +284,7 @@ void seatingModule(Booking& booking) {
             return;
         }
 
-        SEAT* selectedSeats = new SEAT[pax];
+        SEAT selectedSeats[SEAT_ROW * SEAT_COL];
 
         seatsReadWriteFile("read", selectedMovie, seatsAvailability);
 
@@ -292,7 +292,6 @@ void seatingModule(Booking& booking) {
 
         completed = chooseSeating(seatsAvailability, selectedSeats, pax);
         if (!completed) {
-            delete[] selectedSeats;
             system("cls");
             cout << "Returning to main menu..." << endl;
             return;
@@ -303,8 +302,6 @@ void seatingModule(Booking& booking) {
             booking.selectedMovie = selectedMovie;
             booking.pax = pax;
         }
-
-        delete[] selectedSeats;
     } while (status == 2);
 }
 
