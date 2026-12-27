@@ -236,12 +236,13 @@ void customerIdentification(customer& cust) {
 void registerMember() {
     ofstream outFile("members.txt", ios::app);
     string name, phone;
+     double initialPoints = 0.0;
     cout << "Enter Name: ";
     cin >> name;
     cout << "Enter phone number: ";
     cin >> phone;
 
-    outFile << name << " " << phone << endl;
+    outFile << name << " " << phone << " " << initialPoints << endl;
     outFile.close();
 }
 
