@@ -1,0 +1,4 @@
+MIRA 1234.5 bronze
+aliya 5200.0 platinum
+senyu 2500.0 gold
+dania 800.0 bronze
